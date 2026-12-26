@@ -9,7 +9,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: macos-15
+          - os: macos-15-intel
             arch: arm64
           - os: macos-15-intel
             arch: x64
@@ -28,6 +28,12 @@ jobs:
       - run: npm run package -- --mac --${{ matrix.arch }} --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - run: |
+          binary=$(find release -path '*/Glimt.app/Contents/MacOS/Glimt' -print -quit)
+          arch=${{ matrix.arch }}
+          lipo -verify_arch "${arch/x64/x86_64}" "$binary"
+          hdiutil verify release/*.dmg
+          unzip -tq release/*.zip
       - uses: actions/upload-artifact@v4
         with:
           name: mac-${{ matrix.arch }}
