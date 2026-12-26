@@ -1,61 +1,24 @@
-name: Udgiv Glimt til Mac
+name: Kontrollér Glimt til Mac
 on:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  mac:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-15-intel
-            arch: arm64
-          - os: macos-15-intel
-            arch: x64
-    runs-on: ${{ matrix.os }}
+  verify:
+    runs-on: macos-15-intel
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: v1.0.0
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm test
-      - run: npm run package -- --mac --${{ matrix.arch }} --publish never
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - run: |
-          binary=$(find release -path '*/Glimt.app/Contents/MacOS/Glimt' -print -quit)
-          arch=${{ matrix.arch }}
-          lipo -verify_arch "${arch/x64/x86_64}" "$binary"
-          hdiutil verify release/*.dmg
-          unzip -tq release/*.zip
-      - uses: actions/upload-artifact@v4
-        with:
-          name: mac-${{ matrix.arch }}
-          if-no-files-found: error
-          path: |
-            release/*.dmg
-            release/*.zip
-  publish:
-    needs: mac
-    if: always() && !cancelled()
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: files
-          merge-multiple: true
       - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          ls files/*.dmg
-          gh release view v1.0.0 || gh release create v1.0.0 --verify-tag --title "Glimt 1.0.0" --notes "Mac med Apple-chip (M1 eller nyere) bruger arm64. Intel bruger x64. Åbn DMG-filen og træk Glimt til Programmer. Glimt er ikke signeret med Developer ID eller notariseret."
-          gh release upload v1.0.0 files/*.dmg files/*.zip --clobber
+          gh release download v1.0.0 --pattern '*.zip' --pattern '*.dmg'
+          for arch in arm64 x64; do
+            file="Glimt-1.0.0-$arch"
+            hdiutil verify "$file.dmg"
+            unzip -tq "$file.zip"
+            unzip -p "$file.zip" 'Glimt.app/Contents/MacOS/Glimt' > binary
+            lipo binary -verify_arch "${arch/x64/x86_64}"
+            hdiutil attach -readonly -nobrowse -mountpoint "$PWD/mounted" "$file.dmg"
+            cmp binary mounted/Glimt.app/Contents/MacOS/Glimt
+            hdiutil detach "$PWD/mounted"
+          done
