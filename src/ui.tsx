@@ -14,6 +14,7 @@ import {
   Save,
   Download,
   Maximize,
+  Monitor,
   History,
   Undo2,
   ArrowUpRight,
@@ -466,10 +467,11 @@ function App() {
               <button
                 key={j}
                 className="tile"
-                disabled={done}
+                data-done={done}
+                title={done ? "Åbn igen" : undefined}
                 onClick={() => pick(k)}
               >
-                {done ? <Check /> : f.points}
+                {done && <Check />} {f.points}
                 {editing && !preview && (
                   <small className={ready(f) ? "mint" : ""}>
                     {ready(f) ? "✓ Klar" : "+ Udfyld"}
@@ -490,14 +492,16 @@ function App() {
         </b>
         {playing && !!g.deadline && !shown && <Countdown end={g.deadline} />}
       </div>
-      <small>{shown ? "SVAR" : "SPØRGSMÅL"}</small>
-      <h1>{(shown ? cell.answer : cell.question).text}</h1>
-      <Media
-        side={shown ? cell.answer : cell.question}
-        a={a}
-        volume={prefs.volume}
-      />
-      {shown && cell.note && <p>{cell.note}</p>}
+      <div className="presentation">
+        <small>{shown ? "SVAR" : "SPØRGSMÅL"}</small>
+        <h1>{(shown ? cell.answer : cell.question).text}</h1>
+        <Media
+          side={shown ? cell.answer : cell.question}
+          a={a}
+          volume={prefs.volume}
+        />
+        {shown && cell.note && <p>{cell.note}</p>}
+      </div>
       <div className="row center">
         <button onClick={back}>Tilbage til pladen</button>
         {!shown && (
@@ -519,6 +523,8 @@ function App() {
       </div>
     </div>
   );
+  const [correction, setCorrection] = useState<number | null>(null);
+  const step = cell?.points ?? 100;
   const ranks = playing ? ranking(g) : [];
   return (
     <main
@@ -919,6 +925,15 @@ function App() {
               </h2>
             ))}
             <div className="row center">
+              <button
+                onClick={() => {
+                  g.end = false;
+                  g.active = -1;
+                  update();
+                }}
+              >
+                Tilbage til pladen
+              </button>
               <button className="primary" onClick={() => begin(g.names)}>
                 Spil igen
               </button>
@@ -933,6 +948,9 @@ function App() {
                 {q.title} · {g.done.length}/{total}
               </strong>
               <span className="grow" />
+              <button title="Vis på skærm" onClick={() => api.display()}>
+                <Monitor /> Skærm
+              </button>
               <button disabled={!g.history.length} onClick={revert}>
                 <Undo2 /> Fortryd
               </button>
@@ -993,33 +1011,62 @@ function App() {
                   <button
                     title="Korriger point"
                     onClick={() => {
-                      const s = prompt(
-                        "Pointændring for " + name + " (fx -50)",
-                      );
-                      if (!s) return;
-                      if (!Number.isInteger(+s) || Math.abs(+s) > 999999)
-                        return alert("Vælg et helt tal på højst seks cifre.");
-                      points(i, +s, true);
+                      setCorrection(i);
                     }}
                   >
                     {name} <PenLine size={14} />
                   </button>
                   <strong>{ranks.find((r) => r.i === i)!.total}</strong>
-                  {cell && (
-                    <div className="row center">
-                      <button onClick={() => points(i, -cell.points)}>
-                        −{cell.points}
-                      </button>
-                      <button onClick={() => points(i, cell.points)}>
-                        +{cell.points}
-                      </button>
-                    </div>
-                  )}
+                  <div className="row center">
+                    <button onClick={() => points(i, -step, !cell)}>
+                      −{step}
+                    </button>
+                    <button onClick={() => points(i, step, !cell)}>
+                      +{step}
+                    </button>
+                  </div>
                 </section>
               ))}
             </div>
           </>
         ))}
+      {playing && correction !== null && (
+        <dialog
+          ref={(el) => {
+            if (el && !el.open) el.showModal();
+          }}
+          onCancel={() => setCorrection(null)}
+        >
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              points(
+                correction,
+                Number(new FormData(e.currentTarget).get("delta")),
+                true,
+              );
+              setCorrection(null);
+            }}
+          >
+            <h3>Justér point · {g.names[correction]}</h3>
+            <div className="row">
+              <input
+                autoFocus
+                type="number"
+                name="delta"
+                required
+                min="-999999"
+                max="999999"
+                placeholder="-50"
+              />
+              <button className="primary">Tilføj</button>
+              <button type="button" onClick={() => setCorrection(null)}>
+                Annuller
+              </button>
+            </div>
+          </form>
+        </dialog>
+      )}
       {notice && (
         <div className="notice" role="status">
           {notice}

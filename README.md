@@ -2,9 +2,15 @@
 
 Dansk quizværksted og pointquiz til Windows og macOS. Alt undtagen eksterne videolinks fungerer lokalt. Appen bruger ingen konti eller ekstern server.
 
+## Nyt i 1.1.0
+
+Klik på et afkrydset felt for at åbne det igen. Point bevares. Fra resultatet kan du vende tilbage til pladen. Her justerer −100 og +100 hvert hold direkte. Fortryd gælder kun point. Quizformatet er fortsat version 1.
+
+Brug **Skærm** under spillet til at flytte vinduet til en udvidet skærm via HDMI eller AirPlay. Ved skærmdublering viser begge skærme samme indhold. Til Chromecast vælges Cast i Chrome, derefter Kilder og Cast skærm. Hele skrivebordet bliver synligt, og lyd kan blive på computeren.
+
 ## Kom i gang
 
-Åbn **Glimt Setup 1.0.0.exe** på Windows x64 for at installere, eller start **Glimt-Portable-1.0.0.exe** direkte. Begge gemmer personlige data på computeren. På macOS skal du vælge arm64 til Apple Silicon eller x64 til Intel, åbne DMG-filen og trække Glimt til Programmer. ZIP indeholder den tilsvarende app. Mac-filerne bygges separat i GitHub Actions.
+Åbn **Glimt Setup 1.1.0.exe** på Windows x64 for at installere, eller start **Glimt-Portable-1.1.0.exe** direkte. Begge gemmer personlige data på computeren. På macOS skal du vælge arm64 til Apple Silicon eller x64 til Intel, åbne DMG-filen og trække Glimt til Programmer. ZIP indeholder den tilsvarende app. Mac-filerne bygges separat i GitHub Actions.
 
 Udgaverne er uden verificeret udgiversignatur eller notarisation. Windows og macOS kan advare eller blokere dem. Kontrollér oprindelsen før brug. Der kræves ingen udviklingsværktøjer til en færdigbygget udgave.
 

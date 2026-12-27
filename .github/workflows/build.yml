@@ -16,10 +16,10 @@ jobs:
           - os: windows-latest
             target: win
             arch: x64
-          - os: macos-latest
+          - os: macos-15-intel
             target: mac
             arch: arm64
-          - os: macos-latest
+          - os: macos-15-intel
             target: mac
             arch: x64
     runs-on: ${{ matrix.os }}
@@ -34,6 +34,13 @@ jobs:
       - run: npm run package -- --${{ matrix.target }} --${{ matrix.arch }} --publish never
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - if: runner.os == 'macOS'
+        run: |
+          binary=$(find release -path '*/Glimt.app/Contents/MacOS/Glimt' -print -quit)
+          arch=${{ matrix.arch }}
+          lipo "$binary" -verify_arch "${arch/x64/x86_64}"
+          hdiutil verify release/*.dmg
+          unzip -tq release/*.zip
       - if: runner.os == 'Windows'
         run: node out/smoke.js (Resolve-Path release/win-unpacked/Glimt.exe).Path
       - uses: actions/upload-artifact@v4

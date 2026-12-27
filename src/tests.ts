@@ -117,3 +117,7 @@ test("Genoptagelse og delt sejr efter 25 felter", () => {
     ["A", "B"],
   );
 });
+test("Åbner og gemmer v1.0.0 uden tab", () => {
+  const p = read("eksempler/Fredagsmix.quizpack");
+  assert.deepEqual(decode(Buffer.from(encode(p))).q, p.q);
+});

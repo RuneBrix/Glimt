@@ -494,38 +494,143 @@ iframe {
 }
 
 .playing {
-  padding: 1.6vh 2vw;
+  padding: 1vh 1.4vw;
+  max-width: none;
+}
+.playing:has(.scores) {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 1vh;
+  grid-template-columns: minmax(0, 1fr);
+}
+.playing > article,
+.playing > .board,
+.presentation {
+  overflow: auto;
+}
+.playing > .row strong {
+  max-width: 22vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.playing > .row button {
+  padding: 6px 10px;
+}
+.playing .tile[data-done="true"] {
+  background: #202746;
+  color: #a6afd2;
+  flex-direction: row;
+  font-size: clamp(18px, 3vh, 38px);
+}
+.playing .stage {
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: 1vh 1vw;
+  gap: 0.6vh;
+}
+.presentation {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  align-items: center;
+  gap: 1vh;
+}
+.presentation > * {
+  flex: none;
+}
+.presentation small,
+.presentation h1,
+.presentation p {
+  margin: 0;
+}
+.presentation h1 {
+  font-size: clamp(32px, min(6vw, 8vh), 130px);
+  max-width: 95%;
+}
+.presentation h1:empty {
+  display: none;
+}
+.presentation:has(img, video, iframe) h1 {
+  font-size: clamp(22px, 3.8vh, 64px);
+}
+.presentation p {
+  font-size: clamp(15px, 2.1vh, 28px);
+  max-width: 90%;
+  white-space: pre-wrap;
+}
+.presentation img,
+.presentation video,
+.presentation:has(iframe) > div {
+  flex: 1 1 0;
+  min-height: 25vh;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+  margin: 0;
+}
+.presentation iframe {
+  height: calc(100% - 55px);
+  max-height: none;
+  width: 100%;
+  margin: 0;
+}
+.presentation iframe + button {
+  margin: auto;
 }
 .playing .scores {
-  margin: 1vh 0;
+  margin: 0;
+  gap: 0.6vw;
 }
 .playing .scores section {
-  padding: 5px;
+  padding: 4px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.playing .scores section > button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: block;
+  width: 100%;
+}
+.playing .scores button {
+  padding: 4px 6px;
+  font-size: clamp(15px, 2vh, 30px);
+}
+.playing .scores strong {
+  font-size: clamp(22px, 3vh, 48px);
+  padding: 0 6px;
+}
+.playing .scores .row {
+  grid-column: 1/-1;
+  gap: 5px;
+}
+.playing .scores .row button {
+  flex: 1;
+  color: inherit;
+}
+.playing .scores:has(section:nth-child(6)) section {
+  grid-template-columns: 1fr;
 }
 .playing .scores:has(section:nth-child(6)) button {
-  padding: 5px 3px;
-  font-size: clamp(14px, 1.15vw, 26px);
+  padding: 3px 1px;
+  font-size: clamp(14px, 1.1vw, 22px);
 }
-.playing .scores:has(section:nth-child(6)) .row {
-  flex-wrap: wrap;
-  gap: 3px;
+.playing .notice {
+  bottom: auto;
+  top: 6vh;
 }
-.playing .board .tile {
-  min-height: 11vh;
+dialog {
+  background: #191f40;
+  color: white;
+  border: 1px solid #525b91;
+  border-radius: 14px;
 }
-@media (max-height: 740px) {
-  .playing .board .tile {
-    min-height: 9vh;
-  }
-  .playing .stage {
-    padding: 12px;
-  }
-  .playing .stage h1 {
-    font-size: 5vh;
-  }
-  .playing video,
-  .playing img,
-  .playing iframe {
-    max-height: 24vh;
-  }
+dialog::backdrop {
+  background: #07091bb0;
 }

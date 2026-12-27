@@ -67,12 +67,23 @@ async function smoke() {
     await click("Genoptag spil");
     await w.getByText("Stockholm").waitFor();
     await click("Afslut spørgsmål");
+    await click("+100");
+    await click("Fortryd");
+    await click("−100");
+    await click("Fortryd");
+    await w.locator(".tile[data-done=true]").first().click();
+    await click("Afslut spørgsmål");
+    assert.equal(await w.locator(".tile[data-done=true]").count(), 1);
     for (let i = 1; i < 25; i++) {
       await w.locator(".tile").nth(i).click();
       await click("Vis svar");
       await click("Afslut spørgsmål");
     }
     assert.equal(await w.locator(".results h1").innerText(), "Blå vinder!");
+    await click("Tilbage til pladen");
+    await w.locator(".tile").last().click();
+    await click("Afslut spørgsmål");
+    await w.locator(".results").waitFor();
     console.log("OK: editor, bibliotek, genoptagelse, 25 felter og vinder");
   } finally {
     await app

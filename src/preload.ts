@@ -3,6 +3,7 @@ import type { Pack, Game, Options, Entry } from "./model";
 const call = <T>(action: string, value?: unknown): Promise<T> =>
   ipcRenderer.invoke("glimt", action, value);
 const api = {
+  display: () => call<void>("display"),
   onClose: (cb: () => void) => {
     const handler = () => cb();
     ipcRenderer.on("close-draft", handler);

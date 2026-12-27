@@ -1,4 +1,12 @@
-import { app, BrowserWindow, dialog, ipcMain, shell, session } from "electron";
+import {
+  app,
+  screen,
+  BrowserWindow,
+  dialog,
+  ipcMain,
+  shell,
+  session,
+} from "electron";
 import { join, basename } from "node:path";
 import {
   existsSync,
@@ -109,6 +117,39 @@ else
         throw Error();
       try {
         switch (op) {
+          case "display": {
+            const displays = screen.getAllDisplays();
+            const current = screen.getDisplayMatching(win.getBounds());
+            const idx = dialog.showMessageBoxSync(win, {
+              title: "Vis på skærm",
+              message: "Flyt Glimt til en udvidet skærm",
+              detail:
+                "Tilslut via HDMI eller vælg Skærmdublering i Kontrolcenter på Mac og udvid med AirPlay. Ved dublering vises samme billede automatisk.\n\nChromecast: Åbn Cast i Chrome, vælg Kilder → Cast skærm og vælg dit TV. Hele skrivebordet deles. Lyd kan blive på computeren.",
+              buttons: [
+                ...displays.map(
+                  (d, i) =>
+                    (d.id === current.id ? "✓ " : "") +
+                    (d.label || "Skærm " + (i + 1)),
+                ),
+                "Luk",
+              ],
+              cancelId: displays.length,
+            });
+            const target = displays[idx];
+            if (!target || target.id === current.id) return;
+            const move = () => {
+              if (win.isDestroyed()) return;
+              if (win.isMaximized()) win.unmaximize();
+              win.setBounds(target.workArea);
+              win.focus();
+              if (prefs.full) win.setFullScreen(true);
+            };
+            if (win.isFullScreen()) {
+              win.once("leave-full-screen", move);
+              win.setFullScreen(false);
+            } else move();
+            return;
+          }
           case "close":
             dirty = false;
             setImmediate(() => win.close());
